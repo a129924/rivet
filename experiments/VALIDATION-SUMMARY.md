@@ -4,6 +4,19 @@
 
 來源基準為 [PR #62](https://github.com/a129924/rivet/pull/62) 於 2026-10-21T06:56:54Z 的合併點 `aa16de91b560027325419b7bc904d831851c9fcb`。E001–E007 與持續連線段落保留該來源；另於下節補已合併 PR #61 的固定來源 `14d0832f042720889993d769b4cbfb720078e6b1`，並補 PR #63 的合併點 `fccaf2b6e38bcd38eaef1f09aecb2dd6068efed4`。本次於 2026-11-03 整合 `613a505025774b3841ab73b4ed3b8774be38274a` 內已合併 PR #65／E008 的後續事實。本次保留 PR #60 的固定來源，另納入已合併 PR #66 的原生 UI／Demo 及 Human 明示採用結果。[導覽](README.md)列出各來源入口。
 
+## PR #117 E027 PR Inbox Draft 徽章驗證
+
+PR #117 於 `2026-11-30T17:48:42+08:00` 合併至 `dev` 並關閉。合併提交 `f77ca238d0f621cf822742c75552caeb4afb9cfa` 的兩個 parent 為合併前 `dev` 的 `f0e56a019a0635cf7319f8486678613ece7fb98c` 與最終 PR head `be26700b3cf3821a6289b3e14831f75c2e493f65`。 [PR #117](https://github.com/a129924/rivet/pull/117) · [合併提交](https://github.com/a129924/rivet/commit/f77ca238d0f621cf822742c75552caeb4afb9cfa)
+
+| 證據 | 結果與適用條件 |
+| --- | --- |
+| 受控與原生驗收 | 940／420 pt 原生畫面及 Accessibility 確認徽章歸屬。同號跨 repo 依完整 PR 識別判定。兩種刷新後原 PR 保留選取，徽章省略。候選失敗時保留完整舊快照。 |
+| Human VoiceOver 實聽 | 2026-11-30，Human 在來源 `0dfed6c` 的受測 App 確認 420 pt 讀出完整標題、PR 識別與 Draft。非 Draft、未知代表列與兩種刷新後的列省略徽章朗讀。Human 確認刷新後的原生選取語意並接受有界成果。 |
+| 最新 dev 整合 | 以 `f0e56a0` 建立受測候選 tree `df5caf6c440cd3909d55fe1b6801423558da2f5e`。E027 測試 7 項／9 案、Inbox／Presentation 回歸 48 項、E026 測試 4 項、兩個 App 建置、根套件 675 項／83 個 suites 和六項 pre-commit 檢查均通過。新測試涵蓋空候選、詳情取消與 repo 大小寫。合併 tree `3f49330f37fc8c3d1be3c9da2f686c934480879f` 相對於受測 tree 的差異限於三份驗收 Markdown。 |
+| 審查與範圍 | 獨立複審無必要修正。GitHub Codex 審查最終 head `be26700` 並回報沒有重大問題。Human 接受範圍為 E027 受控原生實驗及共用實驗宿主。正式 Badge 語意與詳情讀取策略另行評估。 [E027 驗收證據](E027/evidence/draft-badge.md) · [Codex 審查回報](https://github.com/a129924/rivet/pull/117#issuecomment-7274687298) |
+
+本機與遠端 annotated tag `v0.1.111-pr-inbox-i3-draft-badge-verification` 的物件皆為 `5bb41279d24b6d94d17ce18ead7e112a0f5955f2`，解參照後指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。 [實驗索引](README.md#pr-117-e027-pr-inbox-draft-徽章驗證與清理) · [語意 tag](https://github.com/a129924/rivet/tree/v0.1.111-pr-inbox-i3-draft-badge-verification)
+
 ## PR #116 GitHub PR 審閱對話 Unresolve 離線驗收
 
 PR #116 於 `2026-11-30T08:37:12Z` 合併至 `dev` 並關閉。合併提交 `00e4bb9d8bd7217d798ed2847269a28e94eef1b0` 的兩個 parent 是合併前的 `dev` `7d8b26c6f809cc71122a2c5f9ad448b2dfb3750c` 和受測提交 `20c3fdf58890926749ddd846237c08259162e0b9`。合併與受測提交的 Git tree 均為 `ff2a668d28d9e6ed65e5566754783d22d9be2ce6`，兩者的本題差異 stable patch ID 均為 `41ec4a5623bc2794cd8d4b9dd4bd17ec5a7c4d4d`。 [PR #116](https://github.com/a129924/rivet/pull/116) · [步驟帳本](../plan/github-pr-review-thread-unresolve/github-pr-review-thread-unresolve.step.md)
