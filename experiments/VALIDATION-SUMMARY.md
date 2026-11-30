@@ -4,6 +4,19 @@
 
 來源基準為 [PR #62](https://github.com/a129924/rivet/pull/62) 於 2026-10-21T06:56:54Z 的合併點 `aa16de91b560027325419b7bc904d831851c9fcb`。E001–E007 與持續連線段落保留該來源；另於下節補已合併 PR #61 的固定來源 `14d0832f042720889993d769b4cbfb720078e6b1`，並補 PR #63 的合併點 `fccaf2b6e38bcd38eaef1f09aecb2dd6068efed4`。本次於 2026-11-03 整合 `613a505025774b3841ab73b4ed3b8774be38274a` 內已合併 PR #65／E008 的後續事實。本次保留 PR #60 的固定來源，另納入已合併 PR #66 的原生 UI／Demo 及 Human 明示採用結果。[導覽](README.md)列出各來源入口。
 
+## PR #116 GitHub PR 審閱對話 Unresolve 離線驗收
+
+PR #116 於 `2026-11-30T08:37:12Z` 合併至 `dev` 並關閉。合併提交 `00e4bb9d8bd7217d798ed2847269a28e94eef1b0` 的兩個 parent 是合併前的 `dev` `7d8b26c6f809cc71122a2c5f9ad448b2dfb3750c` 和受測提交 `20c3fdf58890926749ddd846237c08259162e0b9`。合併與受測提交的 Git tree 均為 `ff2a668d28d9e6ed65e5566754783d22d9be2ce6`，兩者的本題差異 stable patch ID 均為 `41ec4a5623bc2794cd8d4b9dd4bd17ec5a7c4d4d`。 [PR #116](https://github.com/a129924/rivet/pull/116) · [步驟帳本](../plan/github-pr-review-thread-unresolve/github-pr-review-thread-unresolve.step.md)
+
+| 證據 | 結果與適用條件 |
+| --- | --- |
+| UR01–UR03 操作與結果 | 受控回應驗證原始 GraphQL ID、PR 歸屬、原已未解決、權限不足、必要收據欄位、結構化拒絕及取消。每次操作最多一次 Adapter `fetch` 與一次 `perform`。提交後證據不足時回報待核對。 |
+| UR04 離線回歸 | 675 項 SwiftPM 測試及 83 個 suites 通過，涵蓋 7 項新 Unresolve 測試和 Resolve、Files Viewed、Reader、HTTP `401` 回歸。Apollo iOS 2.1.2 依固定 schema 重生 356 份 Swift，逐檔一致。SwiftFormat、SwiftLint 981 檔零違規、Git 差異檢查與提交 hooks 皆通過。 |
+| 審閱 | 獨立規劃與成果審查均核准。GitHub 上的 Codex 審查 `20c3fdf` 並回報沒有重大問題。PR Lens 按實際 PR 驗證及渲染兩張 SVG。Archify showcase 9/9、四種桌面尺寸通過。Floorplan 加入 Unresolve 流程及兩張 Recent work 卡片。Graphify 缺少對應版本的圖，以原始碼與固定 schema 核對。 [Codex 審查回報](https://github.com/a129924/rivet/pull/116#issuecomment-7273088403) |
+| 驗收界線 | 採受控 GraphQL 回應。真人遠端 mutation 未執行。清理依 Git tree 與 patch ID 核對合併內容，沿用受測提交的驗收證據。 |
+
+本機與遠端的 annotated tag `v0.1.110-github-pr-review-thread-unresolve` 物件均為 `3882bb248e62388f68d08649713816bd89bfa479`，解參照後指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。移除前私下封存 89 份本機檔案，逐檔核對 SHA-256、大小與權限模式。 [實驗索引](README.md#pr-116-github-pr-審閱對話-unresolve-與清理) · [語意 tag](https://github.com/a129924/rivet/tree/v0.1.110-github-pr-review-thread-unresolve)
+
 ## PR #115 GitHub PR 審閱對話 Resolve 離線驗收
 
 PR #115 於 `2026-11-30T07:47:48Z` 合併至 `dev` 並關閉。合併提交 `609145efb5552e36db59d4670a9e9a87e8bfbeec` 的兩個 parent 為合併前 `dev` 的 `598aa9d4afa404364777d79d68e9f095749ddfe2` 與受測 feature 提交 `8281d9cfc8618e00e324d8fd0ff85b680525046b`。第一個 parent 到合併提交的差異與受測 feature 差異的 stable patch ID 均為 `bbee2cf78a4141148b9774e297e67746e3ca794c`。 [PR #115](https://github.com/a129924/rivet/pull/115) · [步驟帳本](../plan/github-pr-review-thread-resolve/github-pr-review-thread-resolve.step.md)
