@@ -3,12 +3,17 @@ import RivetPresentation
 import SwiftUI
 
 @MainActor
-public struct InboxExperimentWorkspace<Controls: View, Notice: View>: View {
+public struct InboxExperimentWorkspace<Controls: View, Notice: View, Rows: View>: View {
   private let header: InboxHeaderPresentation
   private let session: InboxExperimentSession
   private let load: () async -> InboxExperimentSession.LoadResult
   private let controls: Controls
   private let notice: Notice
+  private let rows:
+    (
+      [InboxExperimentSession.Row], Binding<InboxExperimentSession.Row.ID?>,
+      FocusState<Bool>.Binding
+    ) -> Rows
 
   @State private var refreshID = 0
   @FocusState private var listFocused: Bool
@@ -20,13 +25,19 @@ public struct InboxExperimentWorkspace<Controls: View, Notice: View>: View {
     session: InboxExperimentSession,
     load: @escaping () async -> InboxExperimentSession.LoadResult,
     @ViewBuilder controls: () -> Controls,
-    @ViewBuilder notice: () -> Notice
+    @ViewBuilder notice: () -> Notice,
+    @ViewBuilder rows:
+      @escaping (
+        [InboxExperimentSession.Row], Binding<InboxExperimentSession.Row.ID?>,
+        FocusState<Bool>.Binding
+      ) -> Rows
   ) {
     self.header = header
     self.session = session
     self.load = load
     self.controls = controls()
     self.notice = notice()
+    self.rows = rows
   }
 
   public var body: some View {
@@ -43,14 +54,10 @@ public struct InboxExperimentWorkspace<Controls: View, Notice: View>: View {
         }
         notice
         if !session.snapshot.rows.isEmpty {
-          PullRequestList(
-            items: session.snapshot.rows,
-            selection: Binding(
-              get: { session.snapshot.selection },
-              set: { session.select($0) }),
-            focus: $listFocused,
-            canOpen: { _ in false },
-            onOpen: { _ in }
+          rows(
+            session.snapshot.rows,
+            Binding(get: { session.snapshot.selection }, set: { session.select($0) }),
+            $listFocused
           )
           .listStyle(.plain)
           .accessibilityIdentifier("inbox-experiment-list")
@@ -89,5 +96,23 @@ public struct InboxExperimentWorkspace<Controls: View, Notice: View>: View {
     } else {
       AccessibilityNotification.Announcement(status.title).post()
     }
+  }
+}
+
+extension InboxExperimentWorkspace where Rows == PullRequestList {
+  public init(
+    header: InboxHeaderPresentation,
+    session: InboxExperimentSession,
+    load: @escaping () async -> InboxExperimentSession.LoadResult,
+    @ViewBuilder controls: () -> Controls,
+    @ViewBuilder notice: () -> Notice
+  ) {
+    self.init(
+      header: header, session: session, load: load, controls: controls, notice: notice,
+      rows: { items, selection, focus in
+        PullRequestList(
+          items: items, selection: selection, focus: focus, canOpen: { _ in false },
+          onOpen: { _ in })
+      })
   }
 }
