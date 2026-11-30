@@ -4,6 +4,19 @@
 
 來源基準為 [PR #62](https://github.com/a129924/rivet/pull/62) 於 2026-10-21T06:56:54Z 的合併點 `aa16de91b560027325419b7bc904d831851c9fcb`。E001–E007 與持續連線段落保留該來源；另於下節補已合併 PR #61 的固定來源 `14d0832f042720889993d769b4cbfb720078e6b1`，並補 PR #63 的合併點 `fccaf2b6e38bcd38eaef1f09aecb2dd6068efed4`。本次於 2026-11-03 整合 `613a505025774b3841ab73b4ed3b8774be38274a` 內已合併 PR #65／E008 的後續事實。本次保留 PR #60 的固定來源，另納入已合併 PR #66 的原生 UI／Demo 及 Human 明示採用結果。[導覽](README.md)列出各來源入口。
 
+## PR #118 GitHub 直接合併單一 PR 離線驗收
+
+PR #118 於 `2026-11-30T10:05:37Z` 合併至 `dev` 並關閉。合併提交 `a917d4e431a519f10fdf0760ff7a0f9721c2093a` 的兩個 parent 為合併前 `dev` 的 `fffc9e0d673d041737a300cb3dfc981de6fdf78c` 與受測 PR head `14e4d91fcefa9701aff0c5dec3acbaae6b674a1e`。兩邊的本題差異 stable patch ID 同為 `1294f2e4e5c43d8b48a332e03453a99523eceb4e`。合併 tree `2c351532b98bcae1826895bf92785452f97294e5` 另包含 PR #117 及其清理紀錄。 [PR #118](https://github.com/a129924/rivet/pull/118) · [合併提交](https://github.com/a129924/rivet/commit/a917d4e431a519f10fdf0760ff7a0f9721c2093a)
+
+| 證據 | 結果與適用條件 |
+| --- | --- |
+| MG01–MG03 受控合併 | 驗證三種合併方法與旗標、同一 PR 的可信收據、原已合併、head 競態、明確拒絕及待核對。每次操作最多一次 Adapter `fetch` 和一次 `perform`。驗收使用受控回應。 |
+| MG04 PR head 回歸 | 683 項 SwiftPM 測試／84 個 suites 通過，包含 8 項合併測試及既有 Viewed、Resolve／Unresolve、HTTP `401` 回歸。Apollo 2.1.2 離線重生 363 份 Swift，逐檔位元組一致。SwiftFormat、SwiftLint 990 檔零違規、Git 差異檢查及六項提交檢查通過。既有 OAuth 登出測試首輪失敗，後續隔離單測、同 binary 全量重跑及最後重建全量皆通過。 [步驟帳本](../plan/github-pr-merge/github-pr-merge.step.md) |
+| 合併後 `dev` 回歸 | 在合併提交 `a917d4e` 另執行 `swift test`，683 項／84 個 suites 通過。 |
+| 審閱 | 獨立規劃及成果審查均核准。GitHub Codex 審查最終 head `14e4d91`，回報沒有重大問題。PR Lens 以實際 PR 產出並核對兩張 SVG。Archify 驗證與目視通過，Floorplan 補上合併流程。Graphify 缺少對應版本的既有圖，以原始碼與固定 schema 核對。 [Codex 審查回報](https://github.com/a129924/rivet/pull/118#issuecomment-7275082370) |
+
+本機與遠端 annotated tag `v0.1.112-github-pr-merge` 的物件同為 `e89e10c7fc90c14cf805e1e113e51d1aa8a0df96`，解參照後指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。移除前私下封存 121 份本機檔案，逐檔核對 SHA-256、大小與權限模式。 [實驗索引](README.md#pr-118-github-直接合併單一-pr-與清理) · [語意 tag](https://github.com/a129924/rivet/tree/v0.1.112-github-pr-merge)
+
 ## PR #117 E027 PR Inbox Draft 徽章驗證
 
 PR #117 於 `2026-11-30T17:48:42+08:00` 合併至 `dev` 並關閉。合併提交 `f77ca238d0f621cf822742c75552caeb4afb9cfa` 的兩個 parent 為合併前 `dev` 的 `f0e56a019a0635cf7319f8486678613ece7fb98c` 與最終 PR head `be26700b3cf3821a6289b3e14831f75c2e493f65`。 [PR #117](https://github.com/a129924/rivet/pull/117) · [合併提交](https://github.com/a129924/rivet/commit/f77ca238d0f621cf822742c75552caeb4afb9cfa)

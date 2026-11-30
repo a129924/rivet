@@ -2,6 +2,14 @@
 
 基礎索引日期：2026-11-11；PR #69 收納／合併事實更新：2026-11-13；PR #71 契約、PR #72 本地登出與 PR #73 PAT 儲存合併事實更新：2026-11-16。此索引依已合併交付及其有限證據整理；PR #67／E010 各輪狀態保留原記錄時點，由其獨立工作線維護。各輪前提、歷史結果與授權以原紀錄為準；實驗成功、驗證任務完成、PR 合併與正式採用是不同狀態。 PR #74 runtime 合併與 Git 收尾事實更新：2026-11-17。 PR #76 可行性方案合併與 Git 收尾事實更新：2026-11-17。 PR #75 Login UI 採用、驗收分離與 Git 收尾事實更新：2026-11-18。 PR #77 OAuth 冷啟動還原及 hosted 驗收／Git 收尾事實更新：2026-11-18。
 
+## PR #118 GitHub 直接合併單一 PR 與清理
+
+PR #118 於 `2026-11-30T10:05:37Z` 合併至 `dev` 並關閉。合併提交為 `a917d4e431a519f10fdf0760ff7a0f9721c2093a`，最終 PR head 為 `14e4d91fcefa9701aff0c5dec3acbaae6b674a1e`。 [PR #118](https://github.com/a129924/rivet/pull/118)
+
+套件內 `PRMerger` 查核指定 PR、已審閱的 head 與所選方法，提交原始 `expectedHeadOid`，以 GitHub 收據判定合併結果。PR head 的受控驗收通過 683 項 SwiftPM 測試及 363 份 Apollo 產碼逐檔比對。合併後的 `dev` 另跑完整根套件，683 項測試通過。 [寫入契約](../docs/architecture/github-pr-graphql-writes.md#直接合併單一-pr) · [驗證摘要](VALIDATION-SUMMARY.md#pr-118-github-直接合併單一-pr-離線驗收)
+
+Annotated tag `v0.1.112-github-pr-merge` 已推送並讀回，指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。移除前私下封存並逐檔核對 121 份本機審閱與驗證檔案。 [語意 tag](https://github.com/a129924/rivet/tree/v0.1.112-github-pr-merge)
+
 ## PR #117 E027 PR Inbox Draft 徽章驗證與清理
 
 PR #117 於 `2026-11-30T17:48:42+08:00` 合併至 `dev` 並關閉。合併提交為 `f77ca238d0f621cf822742c75552caeb4afb9cfa`，最終 PR head 為 `be26700b3cf3821a6289b3e14831f75c2e493f65`。 [PR #117](https://github.com/a129924/rivet/pull/117)
