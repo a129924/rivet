@@ -2,6 +2,14 @@
 
 基礎索引日期：2026-11-11；PR #69 收納／合併事實更新：2026-11-13；PR #71 契約、PR #72 本地登出與 PR #73 PAT 儲存合併事實更新：2026-11-16。此索引依已合併交付及其有限證據整理；PR #67／E010 各輪狀態保留原記錄時點，由其獨立工作線維護。各輪前提、歷史結果與授權以原紀錄為準；實驗成功、驗證任務完成、PR 合併與正式採用是不同狀態。 PR #74 runtime 合併與 Git 收尾事實更新：2026-11-17。 PR #76 可行性方案合併與 Git 收尾事實更新：2026-11-17。 PR #75 Login UI 採用、驗收分離與 Git 收尾事實更新：2026-11-18。 PR #77 OAuth 冷啟動還原及 hosted 驗收／Git 收尾事實更新：2026-11-18。
 
+## PR #115 GitHub PR 審閱對話 Resolve 與清理
+
+PR #115 於 `2026-11-30T07:47:48Z` 合併至 `dev` 並關閉。合併提交 `609145efb5552e36db59d4670a9e9a87e8bfbeec` 帶入的差異與受測提交 `8281d9cfc8618e00e324d8fd0ff85b680525046b` 的 stable patch ID 一致。 [PR #115](https://github.com/a129924/rivet/pull/115)
+
+套件內 `PRReviewThreadResolver` 先核對對話的 PR 歸屬、狀態與權限，再對符合條件的單一對話送出 Resolve。伺服器證據不足時回報待核對，由呼叫端先重新讀取。受控驗收通過 668 項 SwiftPM 測試及 353 份 Apollo 產碼逐檔比對。 [寫入契約](../docs/architecture/github-pr-graphql-writes.md#單一審閱對話-resolve) · [驗證摘要](VALIDATION-SUMMARY.md#pr-115-github-pr-審閱對話-resolve-離線驗收)
+
+Annotated tag `v0.1.109-github-pr-review-thread-resolve` 已推送並讀回，指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。移除前以逐檔核對方式私下封存 104 個本機審閱檔案。 [語意 tag](https://github.com/a129924/rivet/tree/v0.1.109-github-pr-review-thread-resolve)
+
 ## PR #114 E026 PR Inbox I3 最後更新時間驗證與清理
 
 PR #114 於 `2026-11-30T15:40:52+08:00` 合併至 `dev` 並關閉。合併提交 `e6eac1525c9b7d8a89b13503a7a4ca4c6447833d` 與 E026 受測提交 `b4bf20fac95de42ab924e87736ccda6a64410bc8` 的 Git tree 一致。 [PR #114](https://github.com/a129924/rivet/pull/114)

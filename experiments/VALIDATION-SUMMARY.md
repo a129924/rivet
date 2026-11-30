@@ -4,6 +4,19 @@
 
 來源基準為 [PR #62](https://github.com/a129924/rivet/pull/62) 於 2026-10-21T06:56:54Z 的合併點 `aa16de91b560027325419b7bc904d831851c9fcb`。E001–E007 與持續連線段落保留該來源；另於下節補已合併 PR #61 的固定來源 `14d0832f042720889993d769b4cbfb720078e6b1`，並補 PR #63 的合併點 `fccaf2b6e38bcd38eaef1f09aecb2dd6068efed4`。本次於 2026-11-03 整合 `613a505025774b3841ab73b4ed3b8774be38274a` 內已合併 PR #65／E008 的後續事實。本次保留 PR #60 的固定來源，另納入已合併 PR #66 的原生 UI／Demo 及 Human 明示採用結果。[導覽](README.md)列出各來源入口。
 
+## PR #115 GitHub PR 審閱對話 Resolve 離線驗收
+
+PR #115 於 `2026-11-30T07:47:48Z` 合併至 `dev` 並關閉。合併提交 `609145efb5552e36db59d4670a9e9a87e8bfbeec` 的兩個 parent 為合併前 `dev` 的 `598aa9d4afa404364777d79d68e9f095749ddfe2` 與受測 feature 提交 `8281d9cfc8618e00e324d8fd0ff85b680525046b`。第一個 parent 到合併提交的差異與受測 feature 差異的 stable patch ID 均為 `bbee2cf78a4141148b9774e297e67746e3ca794c`。 [PR #115](https://github.com/a129924/rivet/pull/115) · [步驟帳本](../plan/github-pr-review-thread-resolve/github-pr-review-thread-resolve.step.md)
+
+| 證據 | 結果與適用條件 |
+| --- | --- |
+| RT01–RT03 操作與結果 | 受控回應核對原始 GraphQL ID、PR 歸屬、原已解決、權限不足、必要收據欄位、結構化拒絕及取消。Adapter 每次操作最多一次 `fetch` 與一次 `perform`。提交後欠缺可採信證據時回報待核對。 |
+| RT04 離線回歸 | 668 項 SwiftPM 測試及 82 個 suites 通過，包含 7 項 Resolve 測試與 Files Viewed、Reader、HTTP `401` 回歸。Apollo iOS 2.1.2 離線重生 353 份 Swift 並逐檔比對一致。SwiftFormat、正式 SwiftLint hook、Git 差異檢查與提交 hooks 通過。全庫 SwiftLint 額外掃描的 511 項歷史診斷與基線一致，本題新增 0 項。 |
+| 審閱 | 獨立規劃與成果審查均核准。GitHub 上的 Codex 對 `8281d9c` 完成審查並回報沒有重大問題。PR Lens 驗證及渲染兩張 SVG，Archify showcase 9/9 且四種桌面尺寸通過，Floorplan 已目視核對。Graphify 缺少對應版本的圖時，以原始碼和固定 schema 核對。 [Codex 審查回報](https://github.com/a129924/rivet/pull/115#issuecomment-7272090588) |
+| 驗收界線 | 使用受控 GraphQL 回應，真人遠端寫入屬本題範圍外。清理時核對合併差異與 Git 狀態，沿用受測提交的離線結果。 |
+
+本機與遠端的 annotated tag `v0.1.109-github-pr-review-thread-resolve` 物件均為 `b2ecdad92af87a58060da9d067f5a9e1e38e3901`，解參照後指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。移除前私下封存 104 個本機審閱檔案，逐檔核對 SHA-256、大小與權限模式。 [實驗索引](README.md#pr-115-github-pr-審閱對話-resolve-與清理) · [語意 tag](https://github.com/a129924/rivet/tree/v0.1.109-github-pr-review-thread-resolve)
+
 ## PR #114 E026 PR Inbox I3 最後更新時間驗證
 
 [PR #114](https://github.com/a129924/rivet/pull/114) 於 `2026-11-30T15:40:52+08:00` 合併至 `dev` 並關閉。合併提交 `e6eac1525c9b7d8a89b13503a7a4ca4c6447833d` 與受測提交 `b4bf20fac95de42ab924e87736ccda6a64410bc8` 的 Git tree 均為 `3d1ffe3ad3ae4731e21dde53ee63dfb79d2d1f3e`。清理以 Git tree 核對版本，沿用該版的驗證結果。 [合併提交](https://github.com/a129924/rivet/commit/e6eac1525c9b7d8a89b13503a7a4ca4c6447833d) · [E026 合併版證據](E026/evidence/i3-last-updated.md)
