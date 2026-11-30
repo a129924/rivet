@@ -4,6 +4,20 @@
 
 來源基準為 [PR #62](https://github.com/a129924/rivet/pull/62) 於 2026-10-21T06:56:54Z 的合併點 `aa16de91b560027325419b7bc904d831851c9fcb`。E001–E007 與持續連線段落保留該來源；另於下節補已合併 PR #61 的固定來源 `14d0832f042720889993d769b4cbfb720078e6b1`，並補 PR #63 的合併點 `fccaf2b6e38bcd38eaef1f09aecb2dd6068efed4`。本次於 2026-11-03 整合 `613a505025774b3841ab73b4ed3b8774be38274a` 內已合併 PR #65／E008 的後續事實。本次保留 PR #60 的固定來源，另納入已合併 PR #66 的原生 UI／Demo 及 Human 明示採用結果。[導覽](README.md)列出各來源入口。
 
+## PR #114 E026 PR Inbox I3 最後更新時間驗證
+
+[PR #114](https://github.com/a129924/rivet/pull/114) 於 `2026-11-30T15:40:52+08:00` 合併至 `dev` 並關閉。合併提交 `e6eac1525c9b7d8a89b13503a7a4ca4c6447833d` 與受測提交 `b4bf20fac95de42ab924e87736ccda6a64410bc8` 的 Git tree 均為 `3d1ffe3ad3ae4731e21dde53ee63dfb79d2d1f3e`。清理以 Git tree 核對版本，沿用該版的驗證結果。 [合併提交](https://github.com/a129924/rivet/commit/e6eac1525c9b7d8a89b13503a7a4ca4c6447833d) · [E026 合併版證據](E026/evidence/i3-last-updated.md)
+
+| 證據 | 結果與適用條件 |
+| --- | --- |
+| 受控測試與建置 | E026 4 項測試、正式 PR Inbox／Presentation 48 項回歸（13 suites）、App 建置及六項提交檢查通過。E026 從同一搜尋回應擷取日期，正式查詢決定候選、順序及完整成功。 |
+| 原生觀察 | 940／420 pt 畫面及 Accessibility 值均已核對。分頁成功後同一 PR 保留選取，時間由「2 小時前」更新為「1 小時前」。移除原選取時回到首列，零筆結果清除選取。第二頁失敗保留舊列、時間及選取，無舊清單時呈現錯誤。 |
+| Human VoiceOver 實聽 | 2026-11-30，使用者在 `b4bf20f` 確認 I3-01、I3-02、I3-06 通過。寬版可分辨同號 PR 並聽到各自時間，四筆缺值列省略時間及多餘分隔符號，窄版收起時間欄後仍聽得到有效時間。 |
+| 本機焦點補驗 | 另有兩個 Swift 檔的本機焦點修正及兩份補驗紀錄。獨立原生複測已核對有效焦點保留與失效時的回退，修正版的狀態及選取語意 VoiceOver 實聽待確認。四檔改動以本機 Git stash 保存，合併及 tag 對應 `b4bf20f` 的版本。 |
+| 範圍 | 受控 E026 原生驗證與 `InboxExperimentSupport`。正式資料契約、正式 App 接線與真人 GitHub／OAuth 驗收另行評估。 |
+
+本機與遠端的 annotated tag `v0.1.108-pr-inbox-i3-last-updated-verification` 物件均為 `e209f077b8f0196ae190d7ccc6e9ebf8afb1ca96`，解參照後指向合併提交。已確認本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已移除。 [實驗索引](README.md#pr-114-e026-pr-inbox-i3-最後更新時間驗證與清理) · [語意 tag](https://github.com/a129924/rivet/tree/v0.1.108-pr-inbox-i3-last-updated-verification)
+
 ## PR #113 原生 Inbox 清單採用驗收
 
 PR #113 於 `2026-11-27T16:57:09+08:00` 合併至 `dev` 並關閉。合併提交 `72a6cd306f0b337eb873c7a1dcaa8b04dcc9bf26`、GitHub 測試合併 ref `dcaed6904170807ce55607a39d75b1197dd3423d` 與最終受測候選 `02c00dcd9525e38fb35e6286efa552b4defcc558` 的 Git tree 同為 `9bf145d068e09eb3e21f93f1f128c2b7ed7890ca`。兩個 parent 為合併前的 `dev` `7ad882e59313ece9ba488eaff5fdb619476d981a` 與 PR HEAD `fcb9e81e19a3bae95d276bf4a11261a82b6f988c`。 [PR #113](https://github.com/a129924/rivet/pull/113) · [合併與最終測試紀錄](https://github.com/a129924/rivet/commit/72a6cd306f0b337eb873c7a1dcaa8b04dcc9bf26)

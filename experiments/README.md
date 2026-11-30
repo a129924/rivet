@@ -2,6 +2,14 @@
 
 基礎索引日期：2026-11-11；PR #69 收納／合併事實更新：2026-11-13；PR #71 契約、PR #72 本地登出與 PR #73 PAT 儲存合併事實更新：2026-11-16。此索引依已合併交付及其有限證據整理；PR #67／E010 各輪狀態保留原記錄時點，由其獨立工作線維護。各輪前提、歷史結果與授權以原紀錄為準；實驗成功、驗證任務完成、PR 合併與正式採用是不同狀態。 PR #74 runtime 合併與 Git 收尾事實更新：2026-11-17。 PR #76 可行性方案合併與 Git 收尾事實更新：2026-11-17。 PR #75 Login UI 採用、驗收分離與 Git 收尾事實更新：2026-11-18。 PR #77 OAuth 冷啟動還原及 hosted 驗收／Git 收尾事實更新：2026-11-18。
 
+## PR #114 E026 PR Inbox I3 最後更新時間驗證與清理
+
+PR #114 於 `2026-11-30T15:40:52+08:00` 合併至 `dev` 並關閉。合併提交 `e6eac1525c9b7d8a89b13503a7a4ca4c6447833d` 與 E026 受測提交 `b4bf20fac95de42ab924e87736ccda6a64410bc8` 的 Git tree 一致。 [PR #114](https://github.com/a129924/rivet/pull/114)
+
+E026 從同一次受控自查搜尋讀取 `updated_at`，以既有正式 PR 列顯示相對時間。原生驗證涵蓋寬窄版、缺值、刷新選取與分頁失敗保留舊清單。使用者親自確認 I3-01、I3-02 與 I3-06 的 VoiceOver 實聽結果。交付範圍為 E026 受控實驗與共用實驗宿主，正式資料契約採用另行評估。 [E026 驗證入口](E026/README.md) · [驗證摘要](VALIDATION-SUMMARY.md#pr-114-e026-pr-inbox-i3-最後更新時間驗證)
+
+Annotated tag `v0.1.108-pr-inbox-i3-last-updated-verification` 已推送並讀回，指向合併提交。本機與遠端功能分支、遠端追蹤 ref、feature worktree 目錄及 Git 註冊均已確認移除。收尾前以本機 Git stash 保存焦點修正及補驗紀錄，共四個檔案的改動。 [語意 tag](https://github.com/a129924/rivet/tree/v0.1.108-pr-inbox-i3-last-updated-verification)
+
 ## PR #113 原生 Inbox 清單採用與清理
 
 PR #113 於 `2026-11-27T16:57:09+08:00` 合併至 `dev` 並關閉。合併提交 `72a6cd306f0b337eb873c7a1dcaa8b04dcc9bf26` 與最終受測整合候選的 Git tree 一致。 [PR #113](https://github.com/a129924/rivet/pull/113)
@@ -450,6 +458,7 @@ Annotated tag `v0.1.63-verification-artifact-ownership` 已建立並推送；loc
 | [E023](E023/README.md) | 非同步請求的生命週期與提交清理 | 隔離 host 的 17 案通過，晚到結果保留目前請求的 loading 與 Task handle。 |
 | [E024](E024/README.md) | PR Inbox 原生互動與 Variant B 視覺採用 | PR #97 已合併。I1 回歸及 A1 七項原生驗收通過，採用範圍為 Inbox 工作區。 |
 | [E025](E025/README.md) | PR Inbox I2 原生自查清單 | PR #110 完成 I2-01～07 原生驗收。PR #113 完成正式清單採用、四列 VoiceOver 實聽與最新 `dev` 整合回歸。 |
+| [E026](E026/README.md) | PR Inbox I3 最後更新時間 | PR #114 已合併。受控驗證涵蓋相對時間、刷新選取、失敗保留舊資料及時間欄的 VoiceOver 實聽。 |
 | [GitHubConnectionVerification](E014/GitHubConnectionVerification/README.md) | 獨立驗證 App 的登入、保存、重啟、重建、受控到期真刷新、輪替後讀回與 API | PR #62 的受限可行性結果；真 GitHub／儲存、fake-only 測試與受控觸發分開，不等正式產品登入。 |
 | [PR #60 正式 OAuth 憑證儲存](https://github.com/a129924/rivet/pull/60) | 正式 adapter 的完整假 bundle 保存、跨程序、整筆替換與同身分真正重建 | 2026-11-05 指定環境真 DPK 受限通過；五 runtime Human 全程0提示，獨立審查核准；不代表真 OAuth／遠端 refresh／API 或完整產品登入。 |
 | [PR #66 原生登入 UI／Demo](https://github.com/a129924/rivet/pull/66) | 原生 Presentation 元件、假資料 Demo 與 Human 驗收 | 2026-11-11 指定聲音、大字與焦點案例通過，Human明確採用。正式 backend／OAuth 串接屬後續能力。 |
