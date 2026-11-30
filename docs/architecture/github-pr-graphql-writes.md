@@ -43,6 +43,20 @@ Adapter 最多呼叫一次 `fetch` 與一次 `perform`，沿用共用 client 的
 
 Adapter 每次最多呼叫一次 `fetch` 和一次 `perform`。共用 client 負責 Bearer 與明確 HTTP `401` 後的最多一次認證復原。查核後遠端權限或狀態可能變動，以實際 GitHub 回應確認。 [GitHub Unresolve mutation](https://docs.github.com/en/graphql/reference/pulls#unresolvereviewthread)
 
+## 直接合併單一 PR
+
+`PRMerger.merge(_:)` 接受同一次確認中的 PR node ID、已審閱的 head OID 與明確選定的合併方法。Adapter 查核 PR 身分、狀態、head、直接合併資格及 repository 所選方法，再把原始 OID 送入 `mergePullRequest`。GitHub 執行時核對 head，並判定權限、分支規則及必要檢查。 [GitHub 合併輸入](https://docs.github.com/en/graphql/reference/pulls#mergepullrequestinput)
+
+| 結果 | 證據 |
+| --- | --- |
+| 已確認合併 | 伺服器收據含同一 PR ID、`merged == true`，必要欄位未受 GraphQL errors 影響。 |
+| 原已合併 | 查核確認同一 PR 已合併，mutation 零次。 |
+| 未送出 | 輸入、身分、狀態、head 或合併方法未通過查核，或提交前取消。 |
+| 明確拒絕 | 終止認證拒絕，或 payload 缺席且根欄位有一致的拒絕證據。可信 head 衝突可辨識為版本已變更。 |
+| 待核對 | 已進入提交但缺少可信收據或拒絕證據，呼叫端先讀回同一 PR。 |
+
+Adapter 每次最多呼叫一次 `fetch` 與一次 `perform`。提交前後確認 head 已變更時，呼叫端先呈現新版本並取得新的使用者確認。共用 client 沿用 Bearer 與明確 HTTP `401` 後最多一次認證復原。資格查核與遠端寫入之間可能出現狀態變化。 [API Catalog](../github-api/graphql-write-actions.md#merge-pull-request)
+
 ## 離線再生成
 
 使用 Apollo iOS 2.1.2 checkout 內的 CLI 與 Reader 固定的 `Schema.graphqls`。下列命令從 repository 根目錄執行，將輸出與已提交的 Swift 比對。若使用獨立 SwiftPM scratch path，將 `rivetswiftpm` 設成該路徑。Reader schema SHA-256 為 `a70103efc655a6b81afa69cdbce8b27d90d8202270b19ea54130e95c650047b7`。

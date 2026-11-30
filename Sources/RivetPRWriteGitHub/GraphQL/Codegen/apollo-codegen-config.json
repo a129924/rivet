@@ -7,7 +7,8 @@
     "operationSearchPaths": [
       "PullRequestFileViewedWrite.graphql",
       "PullRequestReviewThreadResolve.graphql",
-      "PullRequestReviewThreadUnresolve.graphql"
+      "PullRequestReviewThreadUnresolve.graphql",
+      "PullRequestMerge.graphql"
     ]
   },
   "output": {

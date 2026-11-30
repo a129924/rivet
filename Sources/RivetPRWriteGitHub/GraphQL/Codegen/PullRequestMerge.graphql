@@ -1,0 +1,38 @@
+query PullRequestMergePreflight($pullRequestId: ID!) {
+  node(id: $pullRequestId) {
+    __typename
+    ... on PullRequest {
+      id
+      state
+      merged
+      isDraft
+      headRefOid
+      isMergeQueueEnabled
+      isInMergeQueue
+      stack { id }
+      mergeStateStatus
+      repository {
+        mergeCommitAllowed
+        squashMergeAllowed
+        rebaseMergeAllowed
+      }
+    }
+  }
+}
+
+mutation MergePullRequest(
+  $pullRequestId: ID!
+  $expectedHeadOid: GitObjectID!
+  $mergeMethod: PullRequestMergeMethod!
+) {
+  mergePullRequest(input: {
+    pullRequestId: $pullRequestId
+    expectedHeadOid: $expectedHeadOid
+    mergeMethod: $mergeMethod
+  }) {
+    pullRequest {
+      id
+      merged
+    }
+  }
+}
