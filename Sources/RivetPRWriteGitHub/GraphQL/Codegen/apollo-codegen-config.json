@@ -5,7 +5,8 @@
       "Schema.graphqls"
     ],
     "operationSearchPaths": [
-      "PullRequestFileViewedWrite.graphql"
+      "PullRequestFileViewedWrite.graphql",
+      "PullRequestReviewThreadResolve.graphql"
     ]
   },
   "output": {

@@ -282,6 +282,7 @@ extension PRWriteGitHubGraphQL {
       "RepositoryVisibilityChangeDisableAuditEntry": PRWriteGitHubGraphQL.Objects.RepositoryVisibilityChangeDisableAuditEntry,
       "RepositoryVisibilityChangeEnableAuditEntry": PRWriteGitHubGraphQL.Objects.RepositoryVisibilityChangeEnableAuditEntry,
       "RepositoryVulnerabilityAlert": PRWriteGitHubGraphQL.Objects.RepositoryVulnerabilityAlert,
+      "ResolveReviewThreadPayload": PRWriteGitHubGraphQL.Objects.ResolveReviewThreadPayload,
       "ReviewDismissalAllowance": PRWriteGitHubGraphQL.Objects.ReviewDismissalAllowance,
       "ReviewDismissedEvent": PRWriteGitHubGraphQL.Objects.ReviewDismissedEvent,
       "ReviewRequest": PRWriteGitHubGraphQL.Objects.ReviewRequest,

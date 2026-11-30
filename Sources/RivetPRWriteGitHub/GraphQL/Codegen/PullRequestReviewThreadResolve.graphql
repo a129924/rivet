@@ -1,0 +1,24 @@
+query PullRequestReviewThreadResolvePreflight($threadId: ID!) {
+  node(id: $threadId) {
+    ... on PullRequestReviewThread {
+      id
+      pullRequest {
+        id
+      }
+      isResolved
+      viewerCanResolve
+    }
+  }
+}
+
+mutation ResolvePullRequestReviewThread($threadId: ID!) {
+  resolveReviewThread(input: {threadId: $threadId}) {
+    thread {
+      id
+      pullRequest {
+        id
+      }
+      isResolved
+    }
+  }
+}
