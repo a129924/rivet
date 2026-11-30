@@ -29,6 +29,20 @@ Adapter 對單次動作最多呼叫一次 `perform`。要確認當下逐檔三�
 
 Adapter 最多呼叫一次 `fetch` 與一次 `perform`，沿用共用 client 的 Bearer 與 HTTP `401` 認證復原。權限和狀態可能在兩個請求間改變，以 GitHub 的寫入收據確認結果。 [GitHub Resolve mutation](https://docs.github.com/en/graphql/reference/pulls#resolvereviewthread)
 
+## 單一審閱對話 Unresolve
+
+`PRReviewThreadResolver.unresolve(_:)` 沿用同一個 client 與 `Request`。兩個 GraphQL node ID 採原始 UTF-8 比對。Adapter 查核 thread 類型、PR 歸屬與 `isResolved`。同一 thread 已未解決時直接回報既有狀態。仍為已解決時，須確認 `viewerCanUnresolve == true` 才提交。
+
+| 結果 | 證據 |
+| --- | --- |
+| 已確認重新開啟 | GitHub 回傳同一 PR 與 thread，`isResolved == false`，且必要收據欄位可採信。 |
+| 原已未解決 | 查核確認同一 PR 的指定 thread 已未解決，零次 mutation。 |
+| 未送出 | 輸入無效、目標不符、查核失敗、權限不足或 Adapter 在 `perform` 前觀察到取消。 |
+| 明確拒絕 | 終止認證拒絕，或 payload 缺席且 `unresolveReviewThread` 根欄位的結構化錯誤一致指向拒絕。 |
+| 待核對 | 已進入 `perform`，回應缺少可採信的收據或拒絕證據。呼叫端先重新讀取該 thread。 |
+
+Adapter 每次最多呼叫一次 `fetch` 和一次 `perform`。共用 client 負責 Bearer 與明確 HTTP `401` 後的最多一次認證復原。查核後遠端權限或狀態可能變動，以實際 GitHub 回應確認。 [GitHub Unresolve mutation](https://docs.github.com/en/graphql/reference/pulls#unresolvereviewthread)
+
 ## 離線再生成
 
 使用 Apollo iOS 2.1.2 checkout 內的 CLI 與 Reader 固定的 `Schema.graphqls`。下列命令從 repository 根目錄執行，將輸出與已提交的 Swift 比對。若使用獨立 SwiftPM scratch path，將 `rivetswiftpm` 設成該路徑。Reader schema SHA-256 為 `a70103efc655a6b81afa69cdbce8b27d90d8202270b19ea54130e95c650047b7`。

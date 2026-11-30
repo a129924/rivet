@@ -18,11 +18,13 @@
 | Operation | 重要輸入 | 成功結果 | 認證／權限 | 狀態 | 官方來源 |
 | --- | --- | --- | --- | --- | --- |
 | `resolveReviewThread` | `threadId` | mutation field `resolveReviewThread` 為 nullable；其 `ResolveReviewThreadPayload.thread` 亦為 nullable 的更新後 thread。 | GitHub 要求有效 token 且可存取目標 repository；呼叫前 `PullRequestReviewThread.viewerCanResolve` 必須為 true。reference 未列出 operation-specific fine-grained permission。 | 套件內入口 | [mutation/payload](https://docs.github.com/en/graphql/reference/pulls#resolvereviewthread)、[input](https://docs.github.com/en/graphql/reference/pulls#resolvereviewthreadinput)、[thread capability](https://docs.github.com/en/graphql/reference/pulls#pullrequestreviewthread)、[transport/auth](https://docs.github.com/en/graphql/guides/introduction-to-graphql#discovering-the-graphql-api) |
-| `unresolveReviewThread` | `threadId` | mutation field `unresolveReviewThread` 為 nullable；其 `UnresolveReviewThreadPayload.thread` 亦為 nullable 的更新後 thread。 | GitHub 要求有效 token 且可存取目標 repository；呼叫前 `PullRequestReviewThread.viewerCanUnresolve` 必須為 true。reference 未列出 operation-specific fine-grained permission。 | 後續寫入 | [mutation/payload](https://docs.github.com/en/graphql/reference/pulls#unresolvereviewthread)、[input](https://docs.github.com/en/graphql/reference/pulls#unresolvereviewthreadinput)、[thread capability](https://docs.github.com/en/graphql/reference/pulls#pullrequestreviewthread)、[transport/auth](https://docs.github.com/en/graphql/guides/introduction-to-graphql#discovering-the-graphql-api) |
+| `unresolveReviewThread` | `threadId` | mutation field `unresolveReviewThread` 為 nullable；其 `UnresolveReviewThreadPayload.thread` 亦為 nullable 的更新後 thread。 | GitHub 要求有效 token 且可存取目標 repository；呼叫前 `PullRequestReviewThread.viewerCanUnresolve` 必須為 true。reference 未列出 operation-specific fine-grained permission。 | 套件內入口 | [mutation/payload](https://docs.github.com/en/graphql/reference/pulls#unresolvereviewthread)、[input](https://docs.github.com/en/graphql/reference/pulls#unresolvereviewthreadinput)、[thread capability](https://docs.github.com/en/graphql/reference/pulls#pullrequestreviewthread)、[transport/auth](https://docs.github.com/en/graphql/guides/introduction-to-graphql#discovering-the-graphql-api) |
 
 `threadId` 是 `PullRequestReviewThread.id`，不是 REST inline comment id。
 
 套件入口會用 PR node ID 與 thread ID 查核歸屬。GitHub 已確認解決時回傳收據，查核已解決時不送出 mutation，結果未知時由呼叫端重新讀取該 thread。 [套件契約](../architecture/github-pr-graphql-writes.md#單一審閱對話-resolve)
+
+Unresolve 使用同一套件入口查核 PR 與 thread 歸屬。已未解決時直接回報既有狀態。仍已解決時須先確認 `viewerCanUnresolve`，成功收據確認同一 thread 已重新開啟。 [套件契約](../architecture/github-pr-graphql-writes.md#單一審閱對話-unresolve)
 
 ## Merge Pull Request
 

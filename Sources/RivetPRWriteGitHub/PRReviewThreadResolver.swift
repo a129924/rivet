@@ -23,6 +23,14 @@ package struct PRReviewThreadResolver: Sendable {
     case needsVerification
   }
 
+  package enum UnresolveOutcome: Sendable, Equatable {
+    case confirmed(pullRequestID: String, threadID: String)
+    case alreadyUnresolved(pullRequestID: String, threadID: String)
+    case notSubmitted(NotSubmitted)
+    case rejected(Rejection)
+    case needsVerification
+  }
+
   package enum NotSubmitted: Sendable, Equatable {
     case invalidInput
     case cancelledBeforeSubmission
@@ -40,6 +48,7 @@ package struct PRReviewThreadResolver: Sendable {
   private static let invalidIDCharacters = CharacterSet.whitespacesAndNewlines.union(
     .controlCharacters)
   private static let mutationField = "resolveReviewThread"
+  private static let unresolveMutationField = "unresolveReviewThread"
   private let client: any GitHubGraphQLServing
 
   package init(client: any GitHubGraphQLServing) {
@@ -137,11 +146,110 @@ package struct PRReviewThreadResolver: Sendable {
         return .confirmed(pullRequestID: thread.pullRequest.id, threadID: thread.id)
       }
     }
-    guard payload == nil, let firstError = errors.first,
-      let reason = rejection(for: firstError),
-      errors.dropFirst().allSatisfy({ rejection(for: $0) == reason })
-    else { return .needsVerification }
+    guard payload == nil, let reason = rejection(in: errors, root: mutationField) else {
+      return .needsVerification
+    }
 
+    return .rejected(reason)
+  }
+
+  package func unresolve(_ request: Request) async -> UnresolveOutcome {
+    guard Self.isValidID(request.pullRequestID), Self.isValidID(request.threadID) else {
+      return .notSubmitted(.invalidInput)
+    }
+    guard !Task.isCancelled else { return .notSubmitted(.cancelledBeforeSubmission) }
+
+    let response:
+      GraphQLResponse<PRWriteGitHubGraphQL.PullRequestReviewThreadUnresolvePreflightQuery>
+    do {
+      response = try await client.fetch(
+        query: PRWriteGitHubGraphQL.PullRequestReviewThreadUnresolvePreflightQuery(
+          threadId: request.threadID))
+    } catch {
+      let clientCancelled = error is CancellationError || (error as? URLError)?.code == .cancelled
+      if Task.isCancelled || clientCancelled {
+        return .notSubmitted(.cancelledBeforeSubmission)
+      }
+      return .notSubmitted(.preflightUnavailable)
+    }
+
+    guard !Task.isCancelled else { return .notSubmitted(.cancelledBeforeSubmission) }
+    if let outcome = Self.unresolvePreflightOutcome(response, for: request) { return outcome }
+    guard !Task.isCancelled else { return .notSubmitted(.cancelledBeforeSubmission) }
+    return await submitUnresolve(request)
+  }
+
+  private static func unresolvePreflightOutcome(
+    _ response: GraphQLResponse<
+      PRWriteGitHubGraphQL.PullRequestReviewThreadUnresolvePreflightQuery
+    >,
+    for request: Request
+  ) -> UnresolveOutcome? {
+    let errors = response.errors ?? []
+    guard response.source == .server, let node = response.data?.node,
+      uncontested([["node", "__typename"]], in: errors)
+    else { return .notSubmitted(.preflightUnavailable) }
+
+    guard let thread = node.asPullRequestReviewThread else { return .notSubmitted(.targetMismatch) }
+    guard
+      uncontested(
+        [["node", "id"], ["node", "pullRequest", "id"], ["node", "isResolved"]], in: errors)
+    else { return .notSubmitted(.preflightUnavailable) }
+    guard
+      thread.id.utf8.elementsEqual(request.threadID.utf8),
+      thread.pullRequest.id.utf8.elementsEqual(request.pullRequestID.utf8)
+    else { return .notSubmitted(.targetMismatch) }
+
+    if !thread.isResolved {
+      return .alreadyUnresolved(pullRequestID: thread.pullRequest.id, threadID: thread.id)
+    }
+    guard uncontested([["node", "viewerCanUnresolve"]], in: errors) else {
+      return .notSubmitted(.preflightUnavailable)
+    }
+    guard thread.viewerCanUnresolve else { return .notSubmitted(.permissionDenied) }
+    return nil
+  }
+
+  private func submitUnresolve(_ request: Request) async -> UnresolveOutcome {
+    do {
+      let response = try await client.perform(
+        mutation: PRWriteGitHubGraphQL.UnresolvePullRequestReviewThreadMutation(
+          threadId: request.threadID))
+      return Self.unresolveSubmissionOutcome(response, for: request)
+    } catch let error as GitHubGraphQLClientError {
+      switch error {
+      case .authenticationRequired, .invalidAuthorizationToken, .httpStatus(401):
+        return .rejected(.authenticationRequired)
+      default:
+        return .needsVerification
+      }
+    } catch {
+      return .needsVerification
+    }
+  }
+
+  private static func unresolveSubmissionOutcome(
+    _ response: GraphQLResponse<PRWriteGitHubGraphQL.UnresolvePullRequestReviewThreadMutation>,
+    for request: Request
+  ) -> UnresolveOutcome {
+    guard response.source == .server else { return .needsVerification }
+
+    let errors = response.errors ?? []
+    let payload = response.data?.unresolveReviewThread
+    let threadPath = [unresolveMutationField, "thread"]
+    if let thread = payload?.thread, !thread.isResolved {
+      let matchingThread = thread.id.utf8.elementsEqual(request.threadID.utf8)
+      let matchingPR = thread.pullRequest.id.utf8.elementsEqual(request.pullRequestID.utf8)
+      let receiptFields = [
+        threadPath + ["id"], threadPath + ["pullRequest", "id"], threadPath + ["isResolved"],
+      ]
+      if matchingThread && matchingPR && uncontested(receiptFields, in: errors) {
+        return .confirmed(pullRequestID: thread.pullRequest.id, threadID: thread.id)
+      }
+    }
+    guard payload == nil, let reason = rejection(in: errors, root: unresolveMutationField) else {
+      return .needsVerification
+    }
     return .rejected(reason)
   }
 
@@ -177,9 +285,16 @@ package struct PRReviewThreadResolver: Sendable {
     return valid ? path : nil
   }
 
-  private static func rejection(for error: GraphQLError) -> Rejection? {
+  private static func rejection(in errors: [GraphQLError], root: String) -> Rejection? {
+    guard let firstError = errors.first, let reason = rejection(for: firstError, root: root),
+      errors.dropFirst().allSatisfy({ rejection(for: $0, root: root) == reason })
+    else { return nil }
+    return reason
+  }
+
+  private static func rejection(for error: GraphQLError, root: String) -> Rejection? {
     let types = [error["type"], error.extensions?["type"]].compactMap { $0 }
-    guard error["path"] as? [String] == [mutationField],
+    guard error["path"] as? [String] == [root],
       let type = types.first as? String, types.allSatisfy({ ($0 as? String) == type })
     else { return nil }
     switch type {

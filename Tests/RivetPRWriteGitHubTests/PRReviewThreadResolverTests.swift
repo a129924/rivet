@@ -202,6 +202,239 @@ struct PRReviewThreadResolverTests {
   }
 }
 
+@Suite("GraphQL 重新開啟單一 PR 審閱對話")
+struct PRReviewThreadUnresolveTests {
+  private static let query = "PullRequestReviewThreadUnresolvePreflight"
+  private static let mutation = "UnresolvePullRequestReviewThread"
+  private static let root = "unresolveReviewThread"
+
+  @Test
+  func checksAndUnresolvesTheOriginalThreadOnce() async throws {
+    let id = "thread_e\u{0301}"
+    let client = ResolveClient(
+      preflight: .body(Self.lookup(thread: id)), mutation: .body(Self.receipt(thread: id)))
+    let result = await PRReviewThreadResolver(client: client).unresolve(
+      .init(pullRequestID: prID, threadID: id))
+
+    #expect(result == .confirmed(pullRequestID: prID, threadID: id))
+    #expect(await client.operations == [Self.query, Self.mutation])
+    let requests = await client.session.requests
+    try #require(requests.count == 2)
+    for (request, operation) in zip(requests, [Self.query, Self.mutation]) {
+      #expect(request.url?.absoluteString == "https://api.github.com/graphql")
+      #expect(request.httpMethod == "POST")
+      let body = try #require(request.httpBody)
+      let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+      #expect(json["operationName"] as? String == operation)
+      let variables = try #require(json["variables"] as? [String: String])
+      #expect(Set(variables.keys) == ["threadId"])
+      #expect(variables["threadId"]?.utf8.elementsEqual(id.utf8) == true)
+    }
+  }
+
+  @Test
+  func invalidInputAndEarlyCancellationSkipTheLookup() async {
+    let client = ResolveClient(preflight: .body(Self.lookup()), mutation: .body(Self.receipt()))
+    let resolver = PRReviewThreadResolver(client: client)
+    for (requestPR, thread) in [
+      ("", threadID), ("PR\u{0000}", threadID), (prID, ""), (prID, "thread\u{00A0}id"),
+    ] {
+      #expect(
+        await resolver.unresolve(.init(pullRequestID: requestPR, threadID: thread))
+          == .notSubmitted(.invalidInput))
+    }
+    let cancelled = await Task {
+      withUnsafeCurrentTask { $0?.cancel() }
+      return await resolver.unresolve(.init(pullRequestID: prID, threadID: threadID))
+    }.value
+    #expect(cancelled == .notSubmitted(.cancelledBeforeSubmission))
+    #expect(await client.operations.isEmpty)
+    #expect(await client.session.requests.isEmpty)
+  }
+
+  @Test
+  func requiresMatchingIdentityAndTrustedPreflight() async {
+    for body in [
+      Self.lookup(thread: "other"), Self.lookup(pullRequestID: "other"),
+      response(field: "node", value: ["__typename": "PullRequest"]),
+    ] {
+      await expect(.notSubmitted(.targetMismatch), lookup: .body(body))
+    }
+    await expect(
+      .notSubmitted(.targetMismatch), lookup: .body(Self.lookup(thread: "thread_\u{00E9}")),
+      requestedThread: "thread_e\u{0301}")
+    for reply: ResolveClient.Reply in [
+      .body(response(field: "node", value: NSNull())), .body(Self.lookup(), cached: true),
+      .failure(.httpStatus(500)), .failure(.authenticationRequired), .network(.timedOut),
+    ] {
+      await expect(.notSubmitted(.preflightUnavailable), lookup: reply)
+    }
+    for path: [Any]? in [
+      nil, ["node"], ["node", "__typename"], ["node", "id"], ["node", "pullRequest"],
+      ["node", "isResolved"], ["node", "viewerCanUnresolve"],
+    ] {
+      await expect(
+        .notSubmitted(.preflightUnavailable),
+        lookup: .body(Self.lookup(errors: [graphError("UNAVAILABLE", path)])))
+    }
+  }
+
+  @Test
+  func checksPermissionOnlyWhenAWriteIsNeeded() async {
+    let alreadyUnresolved = PRReviewThreadResolver.UnresolveOutcome.alreadyUnresolved(
+      pullRequestID: prID, threadID: threadID)
+    await expect(
+      alreadyUnresolved, lookup: .body(Self.lookup(resolved: false, canUnresolve: false)))
+    await expect(
+      alreadyUnresolved,
+      lookup: .body(
+        Self.lookup(
+          resolved: false, errors: [graphError("FORBIDDEN", ["node", "viewerCanUnresolve"])])))
+    await expect(.notSubmitted(.permissionDenied), lookup: .body(Self.lookup(canUnresolve: false)))
+    await expect(
+      .confirmed(pullRequestID: prID, threadID: threadID),
+      lookup: .body(Self.lookup(errors: [graphError("UNAVAILABLE", ["node", "other"])])),
+      submits: true)
+  }
+
+  @Test
+  func requiresAnUncontestedReceiptForTheOriginalUnresolvedThread() async {
+    let thread = [Self.root, "thread"]
+    await expect(
+      .confirmed(pullRequestID: prID, threadID: threadID),
+      mutation: .body(Self.receipt(errors: [graphError("UNAVAILABLE", thread + ["other"])])),
+      submits: true)
+    for reply: ResolveClient.Reply in [
+      .body(Self.receipt(thread: "other")), .body(Self.receipt(pullRequestID: "other")),
+      .body(Self.receipt(resolved: true)), .body(Self.receipt(), cached: true),
+      .body(response(field: Self.root, value: NSNull())),
+      .body(
+        response(
+          field: Self.root,
+          value: ["__typename": "UnresolveReviewThreadPayload", "thread": NSNull()])
+      ),
+    ] {
+      await expect(.needsVerification, mutation: reply, submits: true)
+    }
+    for path: [Any]? in [
+      nil, [], [Self.root, NSNull()], [Self.root], thread, thread + ["id"],
+      thread + ["pullRequest"], thread + ["pullRequest", "id"], thread + ["isResolved", "child"],
+    ] {
+      await expect(
+        .needsVerification,
+        mutation: .body(Self.receipt(errors: [graphError("UNAVAILABLE", path)])), submits: true)
+    }
+  }
+
+  @Test
+  func distinguishesStructuredRejectionFromAnUnknownWriteResult() async {
+    let forbidden = graphError("FORBIDDEN", [Self.root])
+    let notFound = graphError("NOT_FOUND", [Self.root])
+    let unauthorized: [String: Any] = [
+      "message": "Controlled GraphQL error", "extensions": ["type": "UNAUTHORIZED"],
+      "path": [Self.root],
+    ]
+    for (errors, reason): ([[String: Any]], PRReviewThreadResolver.Rejection) in [
+      ([forbidden, forbidden], .forbidden), ([unauthorized], .authenticationRequired),
+      ([notFound], .notFound),
+    ] {
+      await expect(
+        .rejected(reason),
+        mutation: .body(response(field: Self.root, value: NSNull(), errors: errors)), submits: true)
+    }
+    var conflicting = forbidden
+    conflicting["extensions"] = ["type": "NOT_FOUND"]
+    for errors in [
+      [forbidden, notFound], [conflicting], [graphError("FORBIDDEN", ["resolveReviewThread"])],
+      [graphError("FORBIDDEN", [Self.root, "thread"])],
+    ] {
+      await expect(
+        .needsVerification,
+        mutation: .body(response(field: Self.root, value: NSNull(), errors: errors)), submits: true)
+    }
+    await expect(
+      .needsVerification, mutation: .body(Self.receipt(errors: [forbidden])), submits: true)
+    for error: GitHubGraphQLClientError in [
+      .authenticationRequired, .invalidAuthorizationToken, .httpStatus(401),
+    ] {
+      await expect(.rejected(.authenticationRequired), mutation: .failure(error), submits: true)
+    }
+  }
+
+  @Test
+  func respectsCancellationAtBothSidesOfSubmission() async {
+    await expect(.notSubmitted(.cancelledBeforeSubmission), lookup: .cancelled)
+    await Task {
+      await expect(
+        .notSubmitted(.cancelledBeforeSubmission),
+        lookup: .body(Self.lookup(), cancelAfterResponse: true))
+    }.value
+    for reply: ResolveClient.Reply in [
+      .cancelled, .network(.networkConnectionLost), .network(.timedOut),
+      .failure(.httpStatus(403)), .failure(.httpStatus(404)),
+    ] {
+      await expect(.needsVerification, mutation: reply, submits: true)
+    }
+    await Task {
+      await expect(
+        .confirmed(pullRequestID: prID, threadID: threadID),
+        mutation: .body(Self.receipt(), cancelAfterResponse: true), submits: true)
+    }.value
+  }
+
+  private func expect(
+    _ expected: PRReviewThreadResolver.UnresolveOutcome,
+    lookup: ResolveClient.Reply = .body(Self.lookup()),
+    mutation: ResolveClient.Reply = .body(Self.receipt()),
+    requestedThread: String = threadID,
+    submits: Bool = false,
+    sourceLocation: SourceLocation = #_sourceLocation
+  ) async {
+    let client = ResolveClient(preflight: lookup, mutation: mutation)
+    let result = await PRReviewThreadResolver(client: client).unresolve(
+      .init(pullRequestID: prID, threadID: requestedThread))
+    #expect(result == expected, sourceLocation: sourceLocation)
+    #expect(
+      await client.operations == (submits ? [Self.query, Self.mutation] : [Self.query]),
+      sourceLocation: sourceLocation)
+  }
+
+  private static func lookup(
+    thread: String = threadID,
+    pullRequestID: String = prID,
+    resolved: Bool = true,
+    canUnresolve: Bool = true,
+    errors: [[String: Any]] = []
+  ) -> String {
+    response(
+      field: "node",
+      value: [
+        "__typename": "PullRequestReviewThread", "id": thread, "isResolved": resolved,
+        "viewerCanUnresolve": canUnresolve,
+        "pullRequest": ["__typename": "PullRequest", "id": pullRequestID],
+      ],
+      errors: errors)
+  }
+
+  private static func receipt(
+    thread: String = threadID,
+    pullRequestID: String = prID,
+    resolved: Bool = false,
+    errors: [[String: Any]] = []
+  ) -> String {
+    response(
+      field: root,
+      value: [
+        "__typename": "UnresolveReviewThreadPayload",
+        "thread": [
+          "__typename": "PullRequestReviewThread", "id": thread, "isResolved": resolved,
+          "pullRequest": ["__typename": "PullRequest", "id": pullRequestID],
+        ],
+      ],
+      errors: errors)
+  }
+}
+
 private let prID = "pr_fixture"
 private let threadID = "thread_fixture"
 private let queryName = "PullRequestReviewThreadResolvePreflight"
