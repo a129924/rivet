@@ -318,6 +318,7 @@ extension PRWriteGitHubGraphQL {
       "UnmarkFileAsViewedPayload": PRWriteGitHubGraphQL.Objects.UnmarkFileAsViewedPayload,
       "UnmarkedAsDuplicateEvent": PRWriteGitHubGraphQL.Objects.UnmarkedAsDuplicateEvent,
       "UnpinnedEvent": PRWriteGitHubGraphQL.Objects.UnpinnedEvent,
+      "UnresolveReviewThreadPayload": PRWriteGitHubGraphQL.Objects.UnresolveReviewThreadPayload,
       "UnsubscribedEvent": PRWriteGitHubGraphQL.Objects.UnsubscribedEvent,
       "User": PRWriteGitHubGraphQL.Objects.User,
       "UserBlockedEvent": PRWriteGitHubGraphQL.Objects.UserBlockedEvent,
