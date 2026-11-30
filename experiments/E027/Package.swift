@@ -25,6 +25,8 @@ let package = Package(
       name: "InboxDraftBadgeVerificationTests",
       dependencies: [
         "InboxDraftBadgeVerification",
+        .product(name: "GitHubIntegration", package: "Rivet"),
+        .product(name: "RivetHTTPClient", package: "RivetHTTPClient"),
         .product(name: "RivetPRInbox", package: "Rivet"),
         .product(name: "InboxExperimentSupport", package: "InboxExperimentSupport"),
       ]

@@ -29,3 +29,11 @@ E024 的獨立 macOS 驗證 App 使用合成清單，完成 I1-01～07 回歸及
 ### I2 正式元件接入
 
 E025 的受控與真人入口共用正式 `PullRequestList`、`PullRequestRow` 與 `InboxListStatus`。四欄清單省略缺席的作者與時間，狀態元件呈現載入、成功零筆、首次讀取失敗及舊資料提示。呼叫端仍持有選取、焦點、查詢與 OAuth 工作階段，依最後一份完整結果決定可讀列。採用後的驗收以受控原生回歸為準，真人上屏沿用原 I2-07 證據。 [採用後驗收](../../experiments/E025/evidence/native-list-adoption.md)
+
+### I3 · Draft 徽章的受控驗收
+
+2026-11-30，Human 接受 E027 的有界實驗成果。E027 沿用 Variant B 和共用實驗宿主。PR Inbox 決定候選與順序，實驗以完整 PR 識別核對受控詳情。940／420 pt 原生畫面確認已知 Draft 列顯示 `Draft`。Human 實聽確認 420 pt 的完整標題、PR 識別與徽章，並確認非 Draft 與未知代表列省略徽章朗讀。 [E027 驗收證據](../../experiments/E027/evidence/draft-badge.md)
+
+兩種刷新都依本輪候選重排。保留原 PR 的選取，移除轉為非 Draft 或未知的徽章。直接測試涵蓋空候選、載入詳情時取消，以及 repository 大小寫相符的歸屬。以 `f0e56a0` 進行的隔離整合通過 E027、E026 和根套件回歸。 [執行帳本](../../plan/pr-inbox-i3-draft-badge-verification/pr-inbox-i3-draft-badge-verification.step.md)
+
+逐筆詳情讀取與 E027 專用清單是本輪實驗配置。正式徽章語意、與最後更新時間共存及產品讀取策略另行評估。
