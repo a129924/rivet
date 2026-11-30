@@ -30,16 +30,16 @@ Unresolve 使用同一套件入口查核 PR 與 thread 歸屬。已未解決時�
 
 | 項目 | 定義 |
 | --- | --- |
-| 狀態 | 後續寫入 |
+| 狀態 | 套件內入口 |
 | Operation | `mergePullRequest` |
 | 重要輸入 | `pullRequestId`、`expectedHeadOid`、`mergeMethod` |
 | merge method gate | `mergeMethod` 為 `MERGE`、`SQUASH` 或 `REBASE`；呼叫前分別確認 `Repository.mergeCommitAllowed`、`squashMergeAllowed` 或 `rebaseMergeAllowed` 為 true。 |
 | 成功結果 | mutation field `mergePullRequest` 為 nullable；其 `MergePullRequestPayload.pullRequest` 亦為 nullable 的已合併 PR。 |
-| 併發安全 | 若提供 `expectedHeadOid`，PR head OID 必須相符才允許 merge。以目前 `headRefOid` 作為輸入及失敗後重新載入，皆是未來 Rivet UX policy。 |
+| 併發安全 | 套件要求呼叫端提供已審閱的 `expectedHeadOid`，並保留原始值供 GitHub 寫入時核對。 |
 | 認證／權限 | 有效 token 與 repository read access 並不足夠；呼叫者必須具備 GitHub 允許合併該 PR 的寫入權限。fine-grained token 的 REST merge reference 要求 `Contents` permission（write）；`viewerCanMergeAsAdmin` 僅表示可略過 branch protection 並立即 merge。 |
 | 官方來源 | [merge mutation/payload/input](https://docs.github.com/en/graphql/reference/pulls#mergepullrequest)、[MergePullRequestInput](https://docs.github.com/en/graphql/reference/pulls#mergepullrequestinput)、[PullRequest merge method enum](https://docs.github.com/en/graphql/reference/pulls#pullrequestmergemethod)、[Repository merge settings](https://docs.github.com/en/graphql/reference/repos#repository)、[PullRequest viewerCanMergeAsAdmin](https://docs.github.com/en/graphql/reference/pulls#pullrequest)、[REST merge permission](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)、[GraphQL transport](https://docs.github.com/en/graphql/guides/introduction-to-graphql#discovering-the-graphql-api) |
 
-REST 替代方案為 `PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge`，可帶 `sha` 與 `merge_method`；後續實作 topic 才選定 protocol 與 UX。
+套件入口採用上述 GraphQL 操作。查核會排除 Merge Queue 與 stacked PR。缺少可信收據或明確拒絕時，由呼叫端先重新讀取同一 PR。 [套件契約](../architecture/github-pr-graphql-writes.md#直接合併單一-pr)
 
 ## Sources
 

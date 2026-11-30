@@ -144,6 +144,7 @@ extension PRWriteGitHubGraphQL {
       "MembersCanDeleteReposDisableAuditEntry": PRWriteGitHubGraphQL.Objects.MembersCanDeleteReposDisableAuditEntry,
       "MembersCanDeleteReposEnableAuditEntry": PRWriteGitHubGraphQL.Objects.MembersCanDeleteReposEnableAuditEntry,
       "MentionedEvent": PRWriteGitHubGraphQL.Objects.MentionedEvent,
+      "MergePullRequestPayload": PRWriteGitHubGraphQL.Objects.MergePullRequestPayload,
       "MergeQueue": PRWriteGitHubGraphQL.Objects.MergeQueue,
       "MergeQueueEntry": PRWriteGitHubGraphQL.Objects.MergeQueueEntry,
       "MergedEvent": PRWriteGitHubGraphQL.Objects.MergedEvent,
