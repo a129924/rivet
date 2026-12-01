@@ -4,7 +4,10 @@ import PackageDescription
 let package = Package(
   name: "E019InboxProbe",
   platforms: [.macOS(.v15)],
-  products: [.executable(name: "pr-inbox-probe", targets: ["InboxProbe"])],
+  products: [
+    .executable(name: "pr-inbox-probe", targets: ["InboxProbe"]),
+    .library(name: "InboxSearch", targets: ["InboxSearch"]),
+  ],
   dependencies: [
     .package(name: "Rivet", path: "../.."),
     .package(path: "../../packages/RivetHTTPClient"),
