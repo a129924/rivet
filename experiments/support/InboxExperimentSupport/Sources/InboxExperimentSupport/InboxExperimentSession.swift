@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import RivetPresentation
 
@@ -16,6 +17,12 @@ public final class InboxExperimentSession {
     public fileprivate(set) var selection: Row.ID?
   }
 
+  private struct Refresh {
+    let id = UUID()
+    let previousStatus: InboxListStatus.State?
+  }
+
+  @ObservationIgnored private var pendingRefresh: Refresh?
   public private(set) var snapshot = Snapshot()
 
   public init() {}
@@ -25,15 +32,25 @@ public final class InboxExperimentSession {
     snapshot.selection = id
   }
 
+  /// Detaches the current refresh so a newly active view can load immediately.
+  public func invalidateRefresh() {
+    guard let pendingRefresh else { return }
+    self.pendingRefresh = nil
+    snapshot.status = pendingRefresh.previousStatus
+  }
+
   public func refresh(using load: () async -> LoadResult) async {
     guard snapshot.status != .loading, !Task.isCancelled else { return }
-    let previousStatus = snapshot.status
+    let refresh = Refresh(previousStatus: snapshot.status)
+    pendingRefresh = refresh
     snapshot.status = .loading
     let result = await load()
+    guard pendingRefresh?.id == refresh.id else { return }
     guard !Task.isCancelled else {
-      snapshot.status = previousStatus
+      invalidateRefresh()
       return
     }
+    pendingRefresh = nil
 
     switch result {
     case .success(let rows):
